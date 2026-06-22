@@ -1,20 +1,5 @@
-# Gradle
 .gradle/
-build/
-
-# Android Studio
 .idea/
-*.iml
+build/
 local.properties
-
-# Generated files
-captures/
-.externalNativeBuild/
-.cxx/
-
-# APKs
-*.apk
-*.aab
-
-# Logs
-*.log
+*.iml

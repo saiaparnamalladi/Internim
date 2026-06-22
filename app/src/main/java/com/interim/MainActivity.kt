@@ -1,13 +1,18 @@
 package com.interim
 
+import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 
@@ -21,6 +26,24 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutSettings: LinearLayout
     private lateinit var npStudyMinutes: NumberPicker
     private lateinit var npBreakMinutes: NumberPicker
+    private lateinit var switchVibration: Switch
+    private lateinit var btnRingtone: Button
+    private lateinit var tvRingtoneName: TextView
+
+    private lateinit var prefs: SharedPreferences
+
+    // Launches the system ringtone picker
+    private val ringtonePicker = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri: Uri? = result.data
+                ?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            val uriString = uri?.toString() ?: ""
+            prefs.edit().putString(PREF_RINGTONE_URI, uriString).apply()
+            updateRingtoneLabel(uriString)
+        }
+    }
 
     private val timerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -45,21 +68,33 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        tvPhase = findViewById(R.id.tvPhase)
-        tvTimer = findViewById(R.id.tvTimer)
-        tvStatus = findViewById(R.id.tvStatus)
-        btnStart = findViewById(R.id.btnStart)
-        btnEnd = findViewById(R.id.btnEnd)
-        layoutSettings = findViewById(R.id.layoutSettings)
-        npStudyMinutes = findViewById(R.id.npStudyMinutes)
-        npBreakMinutes = findViewById(R.id.npBreakMinutes)
+        prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+        tvPhase         = findViewById(R.id.tvPhase)
+        tvTimer         = findViewById(R.id.tvTimer)
+        tvStatus        = findViewById(R.id.tvStatus)
+        btnStart        = findViewById(R.id.btnStart)
+        btnEnd          = findViewById(R.id.btnEnd)
+        layoutSettings  = findViewById(R.id.layoutSettings)
+        npStudyMinutes  = findViewById(R.id.npStudyMinutes)
+        npBreakMinutes  = findViewById(R.id.npBreakMinutes)
+        switchVibration = findViewById(R.id.switchVibration)
+        btnRingtone     = findViewById(R.id.btnRingtone)
+        tvRingtoneName  = findViewById(R.id.tvRingtoneName)
 
         setupNumberPickers()
+        loadPreferences()
+
+        switchVibration.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(PREF_VIBRATION, isChecked).apply()
+        }
+
+        btnRingtone.setOnClickListener {
+            openRingtonePicker()
+        }
 
         btnStart.setOnClickListener {
-            val studyMins = npStudyMinutes.value
-            val breakMins = npBreakMinutes.value
-            startTimer(studyMins, breakMins)
+            startTimer(npStudyMinutes.value, npBreakMinutes.value)
         }
 
         btnEnd.setOnClickListener {
@@ -73,33 +108,79 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun loadPreferences() {
+        switchVibration.isChecked = prefs.getBoolean(PREF_VIBRATION, true)
+        val savedUri = prefs.getString(PREF_RINGTONE_URI, "") ?: ""
+        updateRingtoneLabel(savedUri)
+    }
+
+    private fun updateRingtoneLabel(uriString: String) {
+        if (uriString.isEmpty()) {
+            tvRingtoneName.text = "Default alarm"
+        } else {
+            try {
+                val uri = Uri.parse(uriString)
+                val ringtone = RingtoneManager.getRingtone(this, uri)
+                val title = ringtone?.getTitle(this) ?: "Custom ringtone"
+                tvRingtoneName.text = title
+            } catch (_: Exception) {
+                tvRingtoneName.text = "Custom ringtone"
+            }
+        }
+    }
+
+    private fun openRingtonePicker() {
+        val savedUri = prefs.getString(PREF_RINGTONE_URI, "") ?: ""
+        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE,
+                RingtoneManager.TYPE_ALARM or RingtoneManager.TYPE_RINGTONE or RingtoneManager.TYPE_NOTIFICATION)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose alarm sound")
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+            if (savedUri.isNotEmpty()) {
+                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(savedUri))
+            }
+        }
+        ringtonePicker.launch(intent)
+    }
+
     private fun setupNumberPickers() {
         npStudyMinutes.minValue = 1
         npStudyMinutes.maxValue = 120
-        npStudyMinutes.value = 45
+        npStudyMinutes.value = prefs.getInt(PREF_STUDY_MINS, 45)
         npStudyMinutes.wrapSelectorWheel = false
+        npStudyMinutes.setOnValueChangedListener { _, _, newVal ->
+            prefs.edit().putInt(PREF_STUDY_MINS, newVal).apply()
+        }
 
         npBreakMinutes.minValue = 1
         npBreakMinutes.maxValue = 60
-        npBreakMinutes.value = 5
+        npBreakMinutes.value = prefs.getInt(PREF_BREAK_MINS, 5)
         npBreakMinutes.wrapSelectorWheel = false
+        npBreakMinutes.setOnValueChangedListener { _, _, newVal ->
+            prefs.edit().putInt(PREF_BREAK_MINS, newVal).apply()
+        }
     }
 
     private fun startTimer(studyMins: Int, breakMins: Int) {
+        val ringtoneUri = prefs.getString(PREF_RINGTONE_URI, "") ?: ""
+        val vibrate = prefs.getBoolean(PREF_VIBRATION, true)
+
         val intent = Intent(this, TimerService::class.java).apply {
             action = TimerService.ACTION_START
             putExtra(TimerService.EXTRA_STUDY_MINS, studyMins)
             putExtra(TimerService.EXTRA_BREAK_MINS, breakMins)
+            putExtra(TimerService.EXTRA_RINGTONE_URI, ringtoneUri)
+            putExtra(TimerService.EXTRA_VIBRATE, vibrate)
         }
         ContextCompat.startForegroundService(this, intent)
         showRunning("STUDY")
     }
 
     private fun stopTimer() {
-        val intent = Intent(this, TimerService::class.java).apply {
+        startService(Intent(this, TimerService::class.java).apply {
             action = TimerService.ACTION_STOP
-        }
-        startService(intent)
+        })
         showIdle()
     }
 
@@ -107,7 +188,7 @@ class MainActivity : AppCompatActivity() {
         layoutSettings.visibility = View.VISIBLE
         btnStart.visibility = View.VISIBLE
         btnEnd.visibility = View.GONE
-        tvPhase.text = "Interim"
+        tvPhase.text = "Ready"
         tvTimer.text = "--:--"
         tvStatus.text = "Set your timers and press Start"
     }
@@ -130,10 +211,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateTimerDisplay(millis: Long, phase: String) {
-        val totalSeconds = (millis / 1000)
-        val minutes = totalSeconds / 60
-        val seconds = totalSeconds % 60
-        tvTimer.text = String.format("%02d:%02d", minutes, seconds)
+        val totalSeconds = millis / 1000
+        tvTimer.text = String.format("%02d:%02d", totalSeconds / 60, totalSeconds % 60)
         updatePhaseDisplay(phase)
     }
 
@@ -150,13 +229,19 @@ class MainActivity : AppCompatActivity() {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(timerReceiver, filter)
         }
-        if (TimerService.isRunning) {
-            showRunning(TimerService.currentPhase)
-        }
+        if (TimerService.isRunning) showRunning(TimerService.currentPhase)
     }
 
     override fun onPause() {
         super.onPause()
         try { unregisterReceiver(timerReceiver) } catch (_: Exception) {}
+    }
+
+    companion object {
+        const val PREFS_NAME       = "interim_prefs"
+        const val PREF_VIBRATION   = "vibration"
+        const val PREF_RINGTONE_URI = "ringtone_uri"
+        const val PREF_STUDY_MINS  = "study_mins"
+        const val PREF_BREAK_MINS  = "break_mins"
     }
 }

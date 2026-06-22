@@ -4,6 +4,7 @@
     <color name="bg_card">#1A2B3C</color>
     <color name="accent_blue">#5B9BD5</color>
     <color name="text_primary">#D6E4F0</color>
-    <color name="text_muted">#6B8FA8</color>
+    <color name="text_muted">#404f6b</color>
     <color name="divider">#1E3448</color>
+    <color name="switch_track">#2A4560</color>
 </resources>

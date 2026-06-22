@@ -14,6 +14,7 @@
         android:paddingTop="64dp"
         android:paddingBottom="48dp">
 
+        <!-- App name -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -24,6 +25,7 @@
             android:layout_marginBottom="56dp"
             android:fontFamily="sans-serif-light" />
 
+        <!-- Phase label -->
         <TextView
             android:id="@+id/tvPhase"
             android:layout_width="wrap_content"
@@ -34,6 +36,7 @@
             android:fontFamily="sans-serif-light"
             android:layout_marginBottom="8dp" />
 
+        <!-- Big countdown -->
         <TextView
             android:id="@+id/tvTimer"
             android:layout_width="wrap_content"
@@ -44,6 +47,7 @@
             android:fontFamily="sans-serif-thin"
             android:layout_marginBottom="12dp" />
 
+        <!-- Status hint -->
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="wrap_content"
@@ -54,7 +58,7 @@
             android:gravity="center"
             android:layout_marginBottom="56dp" />
 
-        <!-- Settings Card -->
+        <!-- ── Settings card ── -->
         <LinearLayout
             android:id="@+id/layoutSettings"
             android:layout_width="match_parent"
@@ -62,8 +66,9 @@
             android:orientation="vertical"
             android:background="@drawable/card_bg"
             android:padding="24dp"
-            android:layout_marginBottom="32dp">
+            android:layout_marginBottom="16dp">
 
+            <!-- Study duration row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -96,17 +101,20 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
+            <!-- Divider -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/divider"
                 android:layout_marginBottom="20dp" />
 
+            <!-- Break duration row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:layout_marginBottom="20dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -133,8 +141,101 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Vibration toggle row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="20dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Vibration"
+                        android:textSize="16sp"
+                        android:textColor="@color/text_primary" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="vibrate when phase changes"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_muted" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/switchVibration"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:thumbTint="@color/accent_blue"
+                    android:trackTint="@color/switch_track" />
+            </LinearLayout>
+
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Alarm ringtone row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Alarm sound"
+                        android:textSize="16sp"
+                        android:textColor="@color/text_primary" />
+                    <TextView
+                        android:id="@+id/tvRingtoneName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Default alarm"
+                        android:textSize="12sp"
+                        android:textColor="@color/accent_blue"
+                        android:ellipsize="end"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnRingtone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:text="Change"
+                    android:textSize="13sp"
+                    android:textColor="@color/accent_blue"
+                    android:background="@drawable/btn_outline"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:stateListAnimator="@null" />
+            </LinearLayout>
+
         </LinearLayout>
 
+        <!-- Start button -->
         <Button
             android:id="@+id/btnStart"
             android:layout_width="match_parent"
@@ -145,8 +246,10 @@
             android:background="@drawable/btn_primary"
             android:fontFamily="sans-serif-medium"
             android:stateListAnimator="@null"
+            android:layout_marginTop="16dp"
             android:layout_marginBottom="12dp" />
 
+        <!-- End button -->
         <Button
             android:id="@+id/btnEnd"
             android:layout_width="match_parent"
@@ -157,7 +260,8 @@
             android:background="@drawable/btn_secondary"
             android:fontFamily="sans-serif-medium"
             android:visibility="gone"
-            android:stateListAnimator="@null" />
+            android:stateListAnimator="@null"
+            android:layout_marginTop="16dp" />
 
     </LinearLayout>
 </ScrollView>

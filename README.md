@@ -6,8 +6,10 @@ A minimal Android timer app that alternates between study and break sessions, ru
 - Customisable study duration (1–120 minutes)
 - Customisable break duration (1–60 minutes)
 - Foreground service so the timer never stops when screen is off or you switch apps
-- Alarm sound at the end of each phase
-- Persistent notification showing countdown
+- Custom alarm sound — pick any ringtone, notification, or alarm tone from your device
+- Vibration alert on phase change, with on/off toggle
+- Persistent notification showing live countdown with a quick End button
+- All settings saved between sessions (durations, ringtone, vibration preference)
 - One tap to end the session
 
 ## Project Structure
@@ -17,10 +19,11 @@ Interim/
 ├── app/
 │   ├── src/main/
 │   │   ├── java/com/interim/
-│   │   │   ├── MainActivity.kt       ← UI logic
-│   │   │   └── TimerService.kt       ← Background timer + alarm
+│   │   │   ├── MainActivity.kt       ← UI logic, settings, ringtone picker
+│   │   │   └── TimerService.kt       ← Background timer, alarm, vibration
 │   │   ├── res/
 │   │   │   ├── layout/activity_main.xml
+│   │   │   ├── drawable/             ← card_bg, btn_primary, btn_secondary, btn_outline
 │   │   │   ├── values/colors.xml
 │   │   │   ├── values/strings.xml
 │   │   │   └── values/themes.xml
@@ -56,22 +59,32 @@ Interim/
 - Click the green **Run ▶** button (or press `Shift+F10`)
 - Android Studio will build and install the app on your phone
 
-### Step 6 — Grant notification permission (Android 13+)
+### Step 6 — Grant permissions (Android 13+)
 - On first launch, Android will ask for notification permission
-- Allow it — this is needed for the foreground timer notification
+- Allow it — this is needed for the foreground timer notification to stay alive
 
 ## How It Works
 
-1. Set your study duration and break duration using the number pickers
-2. Press **Start** — the study countdown begins
-3. When study time ends, an alarm plays and the break timer starts
-4. When break time ends, the alarm plays again and study resumes
-5. This loop continues until you press **End Session**
-6. The timer keeps running even when the screen is off or you use other apps
+1. Set your study and break durations using the number pickers
+2. Choose an alarm sound by tapping **Change** next to "Alarm sound" — picks from your device's full ringtone library
+3. Toggle **Vibration** on or off as preferred
+4. Press **Start** — the study countdown begins
+5. When study time ends, the alarm plays (and vibrates if enabled), then the break timer starts automatically
+6. When break time ends, the alarm sounds again and the study timer restarts
+7. This loop continues until you press **End Session**
+8. The timer keeps running even when the screen is off or you switch to another app
 
-## Alarm Sound
-The app uses your phone's default alarm ringtone. No custom sound file is needed.
+## Permissions Used
+| Permission | Reason |
+|---|---|
+| `FOREGROUND_SERVICE` | Keeps the timer alive in the background |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Required for foreground services that play audio |
+| `POST_NOTIFICATIONS` | Shows the live countdown notification |
+| `WAKE_LOCK` | Prevents the timer from sleeping |
+| `VIBRATE` | Powers the vibration alert |
 
 ## Customisation
 - Study time: 1 to 120 minutes
 - Break time: 1 to 60 minutes
+- Alarm sound: any ringtone, alarm, or notification tone on your device
+- Vibration: on or off
